@@ -1,0 +1,15 @@
+# Ambiente e cache Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Credenciais reais (nunca subir para o GitHub)
+.env
+
+# PDFs e dados locais (evita expor material com direitos autorais ou dados pessoais)
+data/raw/*
+!data/raw/.gitkeep
+
+# Configurações locais de editor/OS
+.vscode/
+Thumbs.db
