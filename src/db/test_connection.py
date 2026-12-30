@@ -4,7 +4,6 @@ import sys
 import psycopg
 from dotenv import load_dotenv
 
-# Lê o arquivo .env da raiz e coloca as chaves em os.environ
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -16,20 +15,16 @@ if not DATABASE_URL:
 
 def main() -> None:
     try:
-        # connect_timeout evita que o script fique travado sem resposta em caso de falha de rede
         with psycopg.connect(DATABASE_URL, connect_timeout=15) as conn:
             with conn.cursor() as cur:
-                # 1) Confirma conexão, banco, usuário e versão do servidor
                 cur.execute("SELECT current_database(), current_user, version();")
                 db_name, db_user, pg_version = cur.fetchone()
                 print(f"Conexão OK | Banco: {db_name} | Usuário: {db_user}")
                 print(f"Servidor: {pg_version.split(',')[0]}")
 
-                # 2) Ativa a extensão pgvector neste banco (idempotente: não falha se já existir)
                 cur.execute("CREATE EXTENSION IF NOT EXISTS vector;")
                 conn.commit()
 
-                # 3) Confirma no catálogo interno do PostgreSQL se a extensão está ativa
                 cur.execute(
                     "SELECT extname, extversion FROM pg_extension WHERE extname = %s;",
                     ("vector",),
@@ -41,9 +36,6 @@ def main() -> None:
 
                 print(f"pgvector OK | {ext[0]} v{ext[1]}")
 
-                # 4) Valida o operador de distância cosseno (<=>) diretamente no banco:
-                #    - vetores iguais: distância 0.0
-                #    - vetores perpendiculares (sem relação): distância 1.0
                 cur.execute(
                     """
                     SELECT
